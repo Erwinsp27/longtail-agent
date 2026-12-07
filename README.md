@@ -155,28 +155,44 @@ Solana balances via the public Solana mainnet RPC (read-only).
 CoinGecko attribution is shown on every data view in the UI and in
 every API response (`attribution` field).
 
-## Deploy (Render, free)
+## Deploy (Vercel Hobby, free — recommended)
 
-`render.yaml` at the repo root is a Render Blueprint for a free web
-service (`plan: free`, `npm start`, health check at `/api/health`).
-Render injects `PORT`; the server binds it automatically.
+Vercel's Hobby plan is free ($0/month) and needs no credit card (card
+details are only requested when upgrading to Pro). The app runs as a
+Serverless Function: `api/index.js` reuses the same request handler as
+the local server, `vercel.json` rewrites `/api/*` to it, and the static
+frontend in `public/` is served by Vercel's CDN.
 
 Dashboard steps (no CLI needed):
 
-1. Sign up at Render (free, no payment required) and connect the
-   `Erwinsp27/longtail-agent` GitHub repo.
-2. Dashboard → **New** → **Blueprint**, pick the repo, confirm the
-   service (`longtail-agent`, Free plan).
-3. When Render prompts for `COINGECKO_API_KEY`, either leave it empty
-   (the app uses the free public CoinGecko API) or paste the hackathon
-   Pro key from the CoinGecko email. The key is stored only in Render,
+1. Sign up at Vercel (free Hobby plan) and import the
+   `Erwinsp27/longtail-agent` GitHub repo (**Add New → Project →
+   Import**).
+2. Leave the settings as detected and deploy. The live URL is shown on
+   the project page (`https://longtail-agent.vercel.app` by default, or
+   a project name you choose).
+3. In the project dashboard → **Settings → Environment Variables**,
+   add `COINGECKO_API_KEY`: either leave it unset (the app uses the
+   free public CoinGecko API) or paste the hackathon Pro key from the
+   CoinGecko email, then redeploy. The key is stored only in Vercel,
    never in the repo.
-4. Deploy. The live URL is shown on the service page
-   (`https://longtail-agent.onrender.com` by default).
 
-Free-plan limits: the service spins down after 15 minutes without
-inbound traffic and takes about a minute to wake on the next request;
-750 free instance hours per workspace per month.
+Hobby limits (per Vercel's pricing/docs, checked 7 Dec 2026): 100 GB
+fast data transfer, 1M function invocations, 4 CPU-hours Fluid active
+CPU and 360 GB-hours provisioned memory per month; functions may run up
+to 300s. There is no sleep/idle shutdown like container hosts, but usage
+over the included amounts pauses the feature until the 30-day window
+resets. Hobby is for personal, non-commercial use. Note: the 60-second
+in-memory cache is per function instance on Vercel, so live API calls
+are more frequent than with the long-running server — the Pro key's
+higher rate limit covers this.
+
+### Render (blocked — requires a credit card)
+
+`render.yaml` at the repo root is a Render Blueprint for a free web
+service, but Render now requires a credit card (temporary $1
+authorization) before a Blueprint can be created, so this path is
+blocked for card-free deploys. The file is kept for reference only.
 
 ## License
 

@@ -594,7 +594,7 @@ function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   try {
     const url = new URL(req.url, 'http://localhost');
     const pathname = url.pathname;
@@ -708,9 +708,17 @@ const server = http.createServer(async (req, res) => {
   } catch (err) {
     sendJson(res, 500, { error: `Server error: ${err.message}` });
   }
-});
+}
 
-server.listen(PORT, () => {
-  console.log(`LongTail Agent listening on http://localhost:${PORT}`);
-  console.log(`CoinGecko base: ${CG_BASE} | key configured: ${Boolean(CG_KEY)}`);
-});
+// Local-dev server. On Vercel, api/index.js reuses handleRequest as a
+// Serverless Function and no listener is started here.
+const server = http.createServer(handleRequest);
+
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`LongTail Agent listening on http://localhost:${PORT}`);
+    console.log(`CoinGecko base: ${CG_BASE} | key configured: ${Boolean(CG_KEY)}`);
+  });
+}
+
+module.exports = handleRequest;
