@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LongTail Agent — Solana long-tail token research</title>
+<meta name="description" content="Rule-based research agent for Solana long-tail tokens, powered by CoinGecko API data and read-only Solana RPC.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <h1>LongTail Agent</h1>
+    <p class="tagline">Solana long-tail token research, powered by CoinGecko data.</p>
+    <p class="badges">
+      <span class="badge" id="dataBadge">Checking data source…</span>
+      <span class="badge badge-plain">Rule-based agent — not an LLM</span>
+      <span class="badge badge-plain">Read-only Solana lookups — no wallet connection, no signing</span>
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="sampleBanner" class="sample-banner" hidden>
+    Sample data is being shown because the live CoinGecko API is unreachable.
+    Figures below are illustrative, not live prices.
+  </div>
+
+  <section class="card" id="askSection">
+    <h2>Ask the agent</h2>
+    <p class="hint">Try: <button class="chip" data-q="gainers">gainers</button>
+      <button class="chip" data-q="losers">losers</button>
+      <button class="chip" data-q="low cap">low cap</button>
+      <button class="chip" data-q="trending">trending</button>
+      <button class="chip" data-q="momentum">momentum</button>
+      <button class="chip" data-q="token bonk">token bonk</button></p>
+    <form id="askForm">
+      <input id="askInput" type="text" maxlength="200" autocomplete="off"
+        placeholder='Ask, e.g. "gainers", "token bonk", or "wallet &lt;address&gt;"'>
+      <button type="submit">Ask</button>
+    </form>
+    <div id="askResults" class="results"></div>
+  </section>
+
+  <section class="card" id="radarSection">
+    <h2>Long-tail radar <span class="small">Solana ecosystem · market cap under $100M · smallest first</span></h2>
+    <p class="hint">Click a column header to sort. Momentum is a transparent heuristic — see README for the formula.</p>
+    <div class="table-scroll">
+      <table id="radarTable">
+        <thead>
+          <tr>
+            <th data-sort="name">Token</th>
+            <th data-sort="current_price" class="num">Price</th>
+            <th data-sort="price_change_percentage_24h" class="num">24h %</th>
+            <th data-sort="price_change_percentage_7d_in_currency" class="num">7d %</th>
+            <th data-sort="total_volume" class="num">Volume 24h</th>
+            <th data-sort="market_cap" class="num">Market cap</th>
+            <th data-sort="momentum_score" class="num">Momentum</th>
+          </tr>
+        </thead>
+        <tbody id="radarBody">
+          <tr><td colspan="7">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="attrib">Data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> · <span id="radarUpdated"></span></p>
+  </section>
+
+  <section class="card" id="trendingSection">
+    <h2>Trending</h2>
+    <ul id="trendingList" class="plain-list"><li>Loading…</li></ul>
+    <p class="attrib">Data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a></p>
+  </section>
+
+  <section class="card" id="tokenSection">
+    <h2>Token detail</h2>
+    <form id="tokenForm">
+      <input id="tokenInput" type="text" maxlength="100" autocomplete="off" placeholder="CoinGecko id, e.g. bonk, jupiter, raydium">
+      <button type="submit">Look up</button>
+    </form>
+    <div id="tokenResult" class="results"></div>
+  </section>
+
+  <section class="card" id="walletSection">
+    <h2>Wallet checker <span class="small">read-only</span></h2>
+    <p class="hint">Paste a Solana address to see its SOL balance and SPL token holdings. Nothing is signed, connected, or sent anywhere.</p>
+    <form id="walletForm">
+      <input id="walletInput" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Solana address (base58)">
+      <button type="submit">Check wallet</button>
+    </form>
+    <div id="walletResult" class="results"></div>
+  </section>
+
+  <section class="card" id="aboutSection">
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>CoinGecko API is the core data source:</strong> market data, trending, search, and token prices all come from CoinGecko endpoints (see README, “How CoinGecko API is used”).</li>
+      <li><strong>Solana is used read-only:</strong> wallet lookups call the public Solana mainnet RPC (<code>getBalance</code>, <code>getTokenAccountsByOwner</code>). No wallet connection, no signing, no transactions, no private keys.</li>
+      <li><strong>The agent is rule-based:</strong> it matches intents (gainers, losers, low cap, trending, token, wallet) and answers from live API data. It is not an LLM and its momentum score is not a prediction.</li>
+      <li>Not financial advice. Verify anything important on CoinGecko before acting.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <p>Price and market data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> · Solana balances via the public Solana mainnet RPC (read-only) · Built December 2026 for the CoinGecko API × Superteam Solana Hackathon.</p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
