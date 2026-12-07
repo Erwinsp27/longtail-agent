@@ -31,9 +31,12 @@ const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const SAMPLE_FILE = path.join(__dirname, 'data', 'sample.json');
 
-const CG_BASE = (process.env.COINGECKO_API_BASE_URL ||
-  'https://api.coingecko.com/api/v3').replace(/\/+$/, '');
 const CG_KEY = process.env.COINGECKO_API_KEY || '';
+// Hackathon key is a Pro (Analyst) key: with a key set, default to the Pro
+// API; without one, use the free public API. An explicit
+// COINGECKO_API_BASE_URL always wins.
+const CG_BASE = (process.env.COINGECKO_API_BASE_URL ||
+  (CG_KEY ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3')).replace(/\/+$/, '');
 const SOLANA_RPC_URL = 'https://api.mainnet-beta.solana.com';
 const TOKEN_PROGRAM_ID = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const CACHE_TTL_MS = 60_000;
@@ -103,8 +106,8 @@ async function fetchJson(url, { headers = {}, timeoutMs = 12000 } = {}) {
 }
 
 function cgHeaders() {
-  // Optional demo/Analyst key, sent server-side only, never to the browser.
-  return CG_KEY ? { 'x-cg-demo-api-key': CG_KEY } : {};
+  // Optional Pro/Analyst key, sent server-side only, never to the browser.
+  return CG_KEY ? { 'x-cg-pro-api-key': CG_KEY } : {};
 }
 
 function cgUrl(pathname, params = {}) {

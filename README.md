@@ -37,8 +37,8 @@ cp .env.example .env
 
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
-| `COINGECKO_API_KEY` | No | *(empty)* | Optional CoinGecko demo/Analyst key. When set, it is sent server-side only as the `x-cg-demo-api-key` header. Never commit a key — `.env` is gitignored. |
-| `COINGECKO_API_BASE_URL` | No | `https://api.coingecko.com/api/v3` | CoinGecko API base URL. |
+| `COINGECKO_API_KEY` | No | *(empty)* | Optional CoinGecko Pro/Analyst key (the hackathon key). When set, it is sent server-side only as the `x-cg-pro-api-key` header. Never commit a key — `.env` is gitignored. |
+| `COINGECKO_API_BASE_URL` | No | Pro API when a key is set, public API otherwise | CoinGecko API base URL. An explicit value always wins. |
 | `PORT` | No | `3000` | HTTP port the app listens on. |
 
 With no key set, the app uses the free public CoinGecko API with a
@@ -51,8 +51,8 @@ Sample data is never presented as live data.
 
 CoinGecko is the **core data source** of this product. Every price,
 market-cap, volume, and trending figure in the app comes from these
-endpoints (all under `COINGECKO_API_BASE_URL`, default
-`https://api.coingecko.com/api/v3`):
+endpoints (all under `COINGECKO_API_BASE_URL` — Pro API when a key is set,
+public API otherwise):
 
 | Endpoint | Used by | Purpose |
 |---|---|---|
