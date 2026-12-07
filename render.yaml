@@ -1,0 +1,25 @@
+# Render Blueprint for LongTail Agent.
+# Deploy: Render Dashboard -> New -> Blueprint -> connect the
+# Erwinsp27/longtail-agent repo. Render provisions the web service below.
+#
+# COINGECKO_API_KEY is declared with `sync: false`, so its value is NEVER
+# in this file. Render prompts for it once in the dashboard. Leave it
+# empty to run on the free public CoinGecko API; paste the hackathon key
+# (from the CoinGecko email) to use the Pro API (Analyst plan).
+# No key value is stored in this repo.
+
+services:
+  - type: web
+    name: longtail-agent
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: COINGECKO_API_KEY
+        sync: false

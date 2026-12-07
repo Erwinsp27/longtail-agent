@@ -155,6 +155,29 @@ Solana balances via the public Solana mainnet RPC (read-only).
 CoinGecko attribution is shown on every data view in the UI and in
 every API response (`attribution` field).
 
+## Deploy (Render, free)
+
+`render.yaml` at the repo root is a Render Blueprint for a free web
+service (`plan: free`, `npm start`, health check at `/api/health`).
+Render injects `PORT`; the server binds it automatically.
+
+Dashboard steps (no CLI needed):
+
+1. Sign up at Render (free, no payment required) and connect the
+   `Erwinsp27/longtail-agent` GitHub repo.
+2. Dashboard → **New** → **Blueprint**, pick the repo, confirm the
+   service (`longtail-agent`, Free plan).
+3. When Render prompts for `COINGECKO_API_KEY`, either leave it empty
+   (the app uses the free public CoinGecko API) or paste the hackathon
+   Pro key from the CoinGecko email. The key is stored only in Render,
+   never in the repo.
+4. Deploy. The live URL is shown on the service page
+   (`https://longtail-agent.onrender.com` by default).
+
+Free-plan limits: the service spins down after 15 minutes without
+inbound traffic and takes about a minute to wake on the next request;
+750 free instance hours per workspace per month.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
