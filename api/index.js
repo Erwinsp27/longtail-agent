@@ -20,6 +20,8 @@ module.exports = async (req, res) => {
   // doubled /api prefix, and drop a trailing slash, so the shared
   // handler always sees the canonical /api/* path it routes on. Local
   // dev paths pass through untouched.
+  // TEMP DIAGNOSTIC (revert next commit): record raw vs normalized URL.
+  const _rawUrl = req.url;
   try {
     const u = new URL(req.url, 'http://localhost');
     let p = u.pathname;
@@ -51,5 +53,7 @@ module.exports = async (req, res) => {
   } catch {
     // Keep req.url as-is; the handler validates the path itself.
   }
+  // TEMP DIAGNOSTIC (revert next commit).
+  req._vercelDebug = { raw: _rawUrl, normalized: req.url };
   return handleRequest(req, res);
 };

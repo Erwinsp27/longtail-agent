@@ -674,7 +674,13 @@ async function handleRequest(req, res) {
     }
 
     if (pathname.startsWith('/api/')) {
-      sendJson(res, 404, { error: 'Unknown API route.' });
+      // TEMP DIAGNOSTIC (revert next commit): echo the path actually seen
+      // on Vercel so the rewrite shape can be fixed from evidence.
+      sendJson(res, 404, {
+        error: 'Unknown API route.',
+        seen: pathname,
+        debug: req._vercelDebug || null,
+      });
       return;
     }
 
