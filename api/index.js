@@ -12,15 +12,42 @@
 const handleRequest = require('../server');
 
 module.exports = async (req, res) => {
-  // Defensive: if the rewrite routed here with the destination path in
-  // req.url (/api/index/...), restore the original /api/... path. When
-  // Vercel preserves the original URL, this is a no-op.
+  // Normalize the path Vercel delivers. Depending on rewrite handling,
+  // req.url may arrive as the original path (/api/radar), as the rewrite
+  // destination alone (/api/index), as the destination prepended to the
+  // original path (/api/index/api/radar), or with a trailing slash.
+  // Strip every leading /api/index or /api/index.js segment, collapse a
+  // doubled /api prefix, and drop a trailing slash, so the shared
+  // handler always sees the canonical /api/* path it routes on. Local
+  // dev paths pass through untouched.
   try {
     const u = new URL(req.url, 'http://localhost');
-    if (u.pathname === '/api/index' || u.pathname.startsWith('/api/index/')) {
-      const rest = u.pathname.slice('/api/index'.length);
-      req.url = '/api' + rest + u.search;
+    let p = u.pathname;
+    let stripped = false;
+    for (;;) {
+      if (p === '/api/index' || p === '/api/index.js') {
+        p = '/';
+        stripped = true;
+        break;
+      }
+      if (p.startsWith('/api/index/')) {
+        p = p.slice('/api/index'.length);
+        stripped = true;
+        continue;
+      }
+      if (p.startsWith('/api/index.js/')) {
+        p = p.slice('/api/index.js'.length);
+        stripped = true;
+        continue;
+      }
+      break;
     }
+    if (stripped && !p.startsWith('/api')) {
+      p = p === '/' ? '/api' : '/api' + p;
+    }
+    if (p.startsWith('/api/api/')) p = p.slice('/api'.length);
+    if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+    req.url = p + u.search;
   } catch {
     // Keep req.url as-is; the handler validates the path itself.
   }
